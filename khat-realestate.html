@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>خط للتطوير العقاري | نبني على خطوط واضحة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #101B26;
+    --bg-2: #0B141D;
+    --surface: #17253347;
+    --surface-solid: #17253A;
+    --surface-2: #1E3049;
+    --line: rgba(159,196,224,0.14);
+    --line-strong: rgba(159,196,224,0.28);
+    --text: #E9F0F5;
+    --text-dim: #9FB3C4;
+    --text-faint: #63788A;
+    --brass: #C08B4A;
+    --brass-dim: #A2733A;
+    --brass-ink: #1B1102;
+    --cyan: #6FB8D9;
+    --ok: #7FB88F;
+    --radius: 4px;
+    --font-display: 'Cairo', sans-serif;
+    --font-body: 'IBM Plex Sans Arabic', sans-serif;
+    --wrap: 1160px;
+  }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family: var(--font-body);
+    background: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    line-height:1.6;
+  }
+
+  img,svg{display:block; max-width:100%;}
+  a{color:inherit; text-decoration:none;}
+  button{font-family:inherit; cursor:pointer;}
+  ul{list-style:none;}
+
+  :focus-visible{ outline:2px solid var(--brass); outline-offset:2px; }
+
+  .wrap{ max-width: var(--wrap); margin:0 auto; padding:0 28px; }
+
+  /* faint blueprint grid used as background texture */
+  .grid-bg{
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+
+  ::-webkit-scrollbar{ width:10px; }
+  ::-webkit-scrollbar-track{ background: var(--bg-2); }
+  ::-webkit-scrollbar-thumb{ background: var(--surface-2); border-radius:8px; }
+
+  /* ---------- dimension divider (signature element) ---------- */
+  .dim-divider{
+    display:flex; align-items:center; gap:10px;
+    color: var(--text-faint);
+    font-family: var(--font-body);
+    font-size: 11px;
+    letter-spacing: 0.5px;
+    margin: 6px 0;
+  }
+  .dim-divider .tick{ width:1px; height:10px; background: var(--line-strong); }
+  .dim-divider .line{ flex:1; height:1px; background: var(--line-strong); position:relative; }
+  .dim-divider .tag{ white-space:nowrap; }
+
+  /* ---------- Header ---------- */
+  header{
+    position:sticky; top:0; z-index:40;
+    background: rgba(16,27,38,0.9);
+    backdrop-filter: blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .headbar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 16px 0;
+  }
+  .logo{ display:flex; align-items:center; gap:10px; }
+  .logo-mark{
+    width:34px; height:34px;
+    border:1.5px solid var(--brass);
+    display:flex; align-items:center; justify-content:center;
+    font-family: var(--font-display);
+    font-weight:900;
+    color: var(--brass);
+    font-size:16px;
+    position:relative;
+  }
+  .logo-mark::after{
+    content:""; position:absolute; inset:-5px;
+    border:1px solid var(--line-strong);
+  }
+  .logo-text{ font-family:var(--font-display); font-weight:800; font-size:17px; letter-spacing:0.3px; }
+  .logo-text small{ display:block; font-family:var(--font-body); font-weight:400; font-size:10px; color:var(--text-faint); letter-spacing:1px; margin-top:1px;}
+
+  nav.mainnav{ display:flex; align-items:center; gap:30px; }
+  nav.mainnav a{
+    font-size:13.5px; font-weight:600; color:var(--text-dim);
+    padding: 6px 0; border-bottom:1px solid transparent;
+    transition: color .15s ease, border-color .15s ease;
+  }
+  nav.mainnav a:hover{ color:var(--text); border-color: var(--brass); }
+
+  .head-actions{ display:flex; align-items:center; gap:14px; }
+  .phone-link{ font-size:13px; color:var(--text-dim); display:flex; align-items:center; gap:6px; direction:ltr; }
+  .phone-link span{ direction:rtl; }
+
+  .btn{
+    display:inline-flex; align-items:center; gap:8px;
+    border:none; border-radius: var(--radius);
+    padding: 11px 22px; font-size:13.5px; font-weight:700;
+    transition: filter .15s ease, transform .12s ease;
+  }
+  .btn:active{ transform:translateY(1px); }
+  .btn-brass{ background: var(--brass); color: var(--brass-ink); }
+  .btn-brass:hover{ filter:brightness(1.1); }
+  .btn-outline{ background:transparent; border:1px solid var(--line-strong); color:var(--text); }
+  .btn-outline:hover{ border-color: var(--brass); color: var(--brass); }
+
+  .menu-toggle{ display:none; background:none; border:1px solid var(--line-strong); color:var(--text); width:38px; height:38px; border-radius:4px; }
+
+  /* ---------- Hero ---------- */
+  .hero{
+    position:relative;
+    padding: 80px 0 60px;
+    overflow:hidden;
+  }
+  .hero-inner{
+    display:grid; grid-template-columns: 1.05fr 0.95fr; gap:50px; align-items:center;
+  }
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-size:12px; font-weight:700; color:var(--brass);
+    letter-spacing:0.5px; margin-bottom:18px;
+  }
+  .eyebrow::before{ content:""; width:20px; height:1px; background:var(--brass); }
+
+  .hero h1{
+    font-family:var(--font-display); font-weight:900;
+    font-size: 44px; line-height:1.28; letter-spacing:-0.3px;
+    margin-bottom:20px;
+  }
+  .hero h1 .accent{ color: var(--brass); }
+  .hero p.lead{
+    font-size:15.5px; color:var(--text-dim); max-width:480px; margin-bottom:30px;
+  }
+  .hero-ctas{ display:flex; gap:14px; margin-bottom:40px; }
+
+  .hero-stats{
+    display:flex; gap:0; border-top:1px solid var(--line);
+  }
+  .hero-stats .stat{
+    flex:1; padding: 16px 18px 0; border-left:1px solid var(--line);
+  }
+  .hero-stats .stat:first-child{ padding-right:0; }
+  .hero-stats .stat .n{ font-family:var(--font-display); font-weight:800; font-size:24px; color:var(--text); }
+  .hero-stats .stat .n span{ color:var(--brass); }
+  .hero-stats .stat .l{ font-size:11.5px; color:var(--text-faint); margin-top:4px; }
+
+  /* Blueprint illustration */
+  .blueprint-frame{
+    position:relative;
+    border:1px solid var(--line-strong);
+    padding: 26px;
+    background: var(--surface-solid);
+  }
+  .blueprint-frame::before,
+  .blueprint-frame::after{
+    content:""; position:absolute; width:14px; height:14px;
+    border-color: var(--brass); border-style:solid; border-width:0;
+  }
+  .blueprint-frame::before{ top:-1px; right:-1px; border-top-width:2px; border-right-width:2px; }
+  .blueprint-frame::after{ bottom:-1px; left:-1px; border-bottom-width:2px; border-left-width:2px; }
+  .blueprint-frame .corner-tl{ position:absolute; top:-1px; left:-1px; width:14px; height:14px; border-top:2px solid var(--brass); border-left:2px solid var(--brass); }
+  .blueprint-frame .corner-br{ position:absolute; bottom:-1px; right:-1px; width:14px; height:14px; border-bottom:2px solid var(--brass); border-right:2px solid var(--brass); }
+  .blueprint-frame .cap{
+    display:flex; justify-content:space-between; font-size:10.5px; color:var(--text-faint);
+    margin-top:14px; letter-spacing:0.5px;
+  }
+
+  /* ---------- Section shell ---------- */
+  section{ padding: 78px 0; }
+  .section-head{
+    display:flex; align-items:flex-end; justify-content:space-between; gap:24px;
+    margin-bottom: 40px;
+  }
+  .section-head h2{
+    font-family:var(--font-display); font-weight:800; font-size:28px;
+  }
+  .section-head p{ font-size:13.5px; color:var(--text-faint); max-width:380px; }
+  .section-num{
+    font-family:var(--font-display); font-size:12px; color:var(--brass); font-weight:700;
+    letter-spacing:1px; margin-bottom:8px; display:block;
+  }
+
+  .band{ background: var(--bg-2); border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+
+  /* ---------- Projects ---------- */
+  .filter-tabs{ display:flex; gap:8px; margin-bottom:32px; flex-wrap:wrap; }
+  .filter-tab{
+    background:transparent; border:1px solid var(--line-strong); color:var(--text-dim);
+    padding: 8px 18px; border-radius:20px; font-size:12.5px; font-weight:600;
+  }
+  .filter-tab.active{ background: var(--brass); border-color:var(--brass); color:var(--brass-ink); }
+  .filter-tab:hover:not(.active){ border-color:var(--brass); color:var(--text); }
+
+  .project-grid{
+    display:grid; grid-template-columns: repeat(3, 1fr); gap: 22px;
+  }
+  .project-card{
+    border:1px solid var(--line); background: var(--surface-solid);
+    display:flex; flex-direction:column;
+    transition: border-color .15s ease, transform .15s ease;
+  }
+  .project-card:hover{ border-color: var(--line-strong); transform: translateY(-3px); }
+  .project-media{
+    aspect-ratio: 4/3;
+    background:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 20px 20px;
+    background-color: #0E1822;
+    position:relative;
+    display:flex; align-items:center; justify-content:center;
+    border-bottom:1px solid var(--line);
+  }
+  .project-media svg{ width:62%; height:62%; }
+  .status-tag{
+    position:absolute; top:12px; right:12px;
+    font-size:10.5px; font-weight:700; padding:4px 10px; border-radius:3px;
+    background: rgba(16,27,38,0.85); border:1px solid var(--line-strong); color:var(--text-dim);
+  }
+  .status-tag.available{ color: var(--ok); border-color: rgba(127,184,143,0.4); }
+  .status-tag.progress{ color: var(--brass); border-color: rgba(192,139,74,0.4); }
+
+  .project-body{ padding: 18px 20px 20px; flex:1; display:flex; flex-direction:column; }
+  .project-body .type{ font-size:11px; color:var(--brass); font-weight:700; letter-spacing:0.4px; margin-bottom:6px; }
+  .project-body h3{ font-family:var(--font-display); font-weight:800; font-size:17px; margin-bottom:6px; }
+  .project-body .loc{ font-size:12px; color:var(--text-faint); margin-bottom:16px; display:flex; align-items:center; gap:5px; }
+  .project-specs{ display:flex; gap:16px; margin-bottom:18px; margin-top:auto; padding-top:14px; border-top:1px solid var(--line); }
+  .project-specs .sp{ font-size:11px; color:var(--text-faint); }
+  .project-specs .sp b{ display:block; color:var(--text); font-size:13px; font-weight:700; font-family:var(--font-body); }
+  .price-row{ display:flex; align-items:center; justify-content:space-between; }
+  .price-row .price{ font-family:var(--font-display); font-weight:800; font-size:15px; }
+  .price-row .price small{ font-size:10.5px; color:var(--text-faint); font-weight:400; }
+  .link-arrow{ font-size:12.5px; font-weight:700; color:var(--brass); display:flex; align-items:center; gap:5px; }
+
+  /* ---------- Why us ---------- */
+  .why-grid{ display:grid; grid-template-columns: repeat(4,1fr); gap:0; border-top:1px solid var(--line); border-right:1px solid var(--line); }
+  .why-card{ border-left:1px solid var(--line); border-bottom:1px solid var(--line); padding: 28px 24px; }
+  .why-card .ic{ width:34px; height:34px; margin-bottom:18px; color:var(--brass); }
+  .why-card h3{ font-family:var(--font-display); font-weight:700; font-size:15px; margin-bottom:8px; }
+  .why-card p{ font-size:12.5px; color:var(--text-faint); }
+
+  /* ---------- Process ---------- */
+  .process-row{ display:grid; grid-template-columns: repeat(4,1fr); gap:22px; position:relative; }
+  .process-step{ position:relative; padding-top:46px; }
+  .process-step .idx{
+    font-family:var(--font-display); font-weight:900; font-size:34px; color:transparent;
+    -webkit-text-stroke: 1px var(--line-strong);
+    position:absolute; top:-6px; right:0;
+  }
+  .process-step h3{ font-family:var(--font-display); font-weight:700; font-size:15px; margin-bottom:8px; }
+  .process-step p{ font-size:12.5px; color:var(--text-faint); }
+  .process-step:not(:last-child)::after{
+    content:""; position:absolute; top:16px; left:-11px; width:22px; height:1px; background:var(--line-strong);
+    display:none;
+  }
+  @media (min-width:860px){
+    .process-step:not(:last-child)::after{ display:block; }
+  }
+
+  /* ---------- Contact ---------- */
+  .contact-grid{ display:grid; grid-template-columns: 1fr 1fr; gap:50px; }
+  .contact-info h2{ font-family:var(--font-display); font-weight:800; font-size:26px; margin-bottom:14px; }
+  .contact-info p{ font-size:13.5px; color:var(--text-dim); margin-bottom:30px; max-width:400px; }
+  .info-line{ display:flex; gap:14px; padding: 16px 0; border-top:1px solid var(--line); }
+  .info-line:last-child{ border-bottom:1px solid var(--line); }
+  .info-line .ic{ width:20px; height:20px; color:var(--brass); flex-shrink:0; margin-top:2px; }
+  .info-line .t{ font-size:11px; color:var(--text-faint); margin-bottom:3px; }
+  .info-line .v{ font-size:13.5px; font-weight:600; }
+
+  .form-card{ background: var(--surface-solid); border:1px solid var(--line); padding: 30px; }
+  .field{ margin-bottom:16px; }
+  .field label{ display:block; font-size:12px; color:var(--text-dim); margin-bottom:7px; font-weight:600; }
+  .field input, .field select, .field textarea{
+    width:100%; background: var(--surface-2); border:1px solid var(--line-strong);
+    border-radius:3px; padding:11px 13px; font-size:13.5px; color:var(--text); font-family:inherit;
+  }
+  .field textarea{ resize:vertical; min-height:80px; }
+  .field-row{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .form-note{ font-size:11px; color:var(--text-faint); margin-top:10px; }
+
+  /* ---------- Footer ---------- */
+  footer{ background: var(--bg-2); border-top:1px solid var(--line); padding: 56px 0 0; }
+  .foot-top{ display:grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap:40px; padding-bottom:40px; }
+  .foot-brand p{ font-size:12.5px; color:var(--text-faint); margin-top:14px; max-width:280px; }
+  .foot-col h4{ font-size:13px; font-weight:700; margin-bottom:16px; }
+  .foot-col ul{ display:flex; flex-direction:column; gap:10px; }
+  .foot-col a{ font-size:12.5px; color:var(--text-faint); }
+  .foot-col a:hover{ color:var(--brass); }
+  .foot-bottom{
+    border-top:1px solid var(--line);
+    padding: 20px 0;
+    display:flex; align-items:center; justify-content:space-between; gap:16px;
+    font-size:11.5px; color:var(--text-faint);
+    flex-wrap:wrap;
+  }
+  .foot-bottom .credit{ color:var(--text-faint); }
+  .foot-bottom .credit b{ color:var(--text-dim); font-weight:600; }
+
+  .toast{
+    position:fixed; bottom:26px; left:50%; transform:translateX(-50%) translateY(20px);
+    background: var(--surface-2); border:1px solid var(--line-strong); color:var(--text);
+    padding:13px 22px; border-radius:4px; font-size:13px; font-weight:600;
+    opacity:0; pointer-events:none; transition: opacity .25s ease, transform .25s ease; z-index:60;
+    display:flex; align-items:center; gap:10px;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+  .toast .dot{ width:8px; height:8px; border-radius:50%; background:var(--ok); }
+
+  @media (max-width: 980px){
+    .hero-inner{ grid-template-columns:1fr; }
+    .project-grid{ grid-template-columns: repeat(2,1fr); }
+    .why-grid{ grid-template-columns: repeat(2,1fr); }
+    .process-row{ grid-template-columns: repeat(2,1fr); }
+    .contact-grid{ grid-template-columns:1fr; }
+    .foot-top{ grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 720px){
+    nav.mainnav, .phone-link{ display:none; }
+    .menu-toggle{ display:flex; align-items:center; justify-content:center; }
+    .hero h1{ font-size:32px; }
+    .hero-stats{ flex-wrap:wrap; }
+    .hero-stats .stat{ flex: 0 0 50%; margin-bottom:16px; }
+    .project-grid{ grid-template-columns: 1fr; }
+    .why-grid{ grid-template-columns: 1fr; }
+    .process-row{ grid-template-columns: 1fr; }
+    .foot-top{ grid-template-columns: 1fr; }
+    .field-row{ grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap headbar">
+    <div class="logo">
+      <div class="logo-mark">خ</div>
+      <div class="logo-text">خط<small>للتطوير العقاري</small></div>
+    </div>
+    <nav class="mainnav">
+      <a href="#home">الرئيسية</a>
+      <a href="#projects">المشاريع</a>
+      <a href="#why">لماذا نحن</a>
+      <a href="#process">خطوات الشراء</a>
+      <a href="#contact">تواصل معنا</a>
+    </nav>
+    <div class="head-actions">
+      <a class="phone-link" href="tel:+201000000000"><span>اتصل الآن</span> 01000 000 000</a>
+      <a class="btn btn-brass" href="#contact">احجز معاينة</a>
+      <button class="menu-toggle" id="menuToggle" aria-label="فتح القائمة">☰</button>
+    </div>
+  </div>
+</header>
+
+<section class="hero grid-bg" id="home">
+  <div class="wrap hero-inner">
+    <div>
+      <span class="eyebrow">تطوير عقاري منذ ٢٠١٢</span>
+      <h1>نبني على <span class="accent">خطوط واضحة</span>،<br>من المخطط لتسليم المفتاح</h1>
+      <p class="lead">شركة خط للتطوير العقاري بتحوّل المخططات الهندسية لوحدات سكنية وتجارية فعلية، بالتزام في المواعيد وجودة تنفيذ واضحة زي اسمنا.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-brass" href="#projects">استعرض المشاريع</a>
+        <a class="btn btn-outline" href="#contact">استشارة مجانية</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><div class="n"><span>+</span>12</div><div class="l">سنة خبرة في السوق</div></div>
+        <div class="stat"><div class="n"><span>+</span>40</div><div class="l">مشروع تم تسليمه</div></div>
+        <div class="stat"><div class="n"><span>+</span>3200</div><div class="l">وحدة سكنية وتجارية</div></div>
+        <div class="stat"><div class="n">98<span>٪</span></div><div class="l">نسبة رضا العملاء</div></div>
+      </div>
+    </div>
+
+    <div class="blueprint-frame">
+      <span class="corner-tl"></span><span class="corner-br"></span>
+      <svg viewBox="0 0 400 320" xmlns="http://www.w3.org/2000/svg">
+        <rect x="60" y="60" width="200" height="200" fill="none" stroke="#6FB8D9" stroke-width="1.2" opacity="0.85"/>
+        <line x1="60" y1="100" x2="260" y2="100" stroke="#6FB8D9" stroke-width="1" opacity="0.5"/>
+        <line x1="60" y1="140" x2="260" y2="140" stroke="#6FB8D9" stroke-width="1" opacity="0.5"/>
+        <line x1="60" y1="180" x2="260" y2="180" stroke="#6FB8D9" stroke-width="1" opacity="0.5"/>
+        <line x1="60" y1="220" x2="260" y2="220" stroke="#6FB8D9" stroke-width="1" opacity="0.5"/>
+        <line x1="110" y1="60" x2="110" y2="260" stroke="#6FB8D9" stroke-width="1" opacity="0.35"/>
+        <line x1="160" y1="60" x2="160" y2="260" stroke="#6FB8D9" stroke-width="1" opacity="0.35"/>
+        <line x1="210" y1="60" x2="210" y2="260" stroke="#6FB8D9" stroke-width="1" opacity="0.35"/>
+        <polygon points="60,60 160,10 260,60" fill="none" stroke="#C08B4A" stroke-width="1.4"/>
+        <rect x="150" y="220" width="20" height="40" fill="none" stroke="#C08B4A" stroke-width="1.2"/>
+        <!-- dimension line -->
+        <line x1="60" y1="285" x2="260" y2="285" stroke="#9FB3C4" stroke-width="0.8"/>
+        <line x1="60" y1="279" x2="60" y2="291" stroke="#9FB3C4" stroke-width="0.8"/>
+        <line x1="260" y1="279" x2="260" y2="291" stroke="#9FB3C4" stroke-width="0.8"/>
+        <text x="160" y="304" fill="#63788A" font-size="11" text-anchor="middle" font-family="IBM Plex Sans Arabic, sans-serif">18.4 م</text>
+        <line x1="30" y1="60" x2="30" y2="260" stroke="#9FB3C4" stroke-width="0.8"/>
+        <line x1="24" y1="60" x2="36" y2="60" stroke="#9FB3C4" stroke-width="0.8"/>
+        <line x1="24" y1="260" x2="36" y2="260" stroke="#9FB3C4" stroke-width="0.8"/>
+      </svg>
+      <div class="cap">
+        <span>مشروع: تلال الواحة — نموذج A</span>
+        <span>مقياس 1:200</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="projects">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <span class="section-num">٠١ — المحفظة</span>
+        <h2>مشاريعنا الحالية</h2>
+      </div>
+      <p>وحدات سكنية وتجارية في أرقى المواقع، بمراحل تنفيذ وتسليم واضحة من أول يوم حجز.</p>
+    </div>
+
+    <div class="filter-tabs" id="filterTabs">
+      <button class="filter-tab active" data-filter="all">الكل</button>
+      <button class="filter-tab" data-filter="شقق">شقق</button>
+      <button class="filter-tab" data-filter="فيلات">فيلات</button>
+      <button class="filter-tab" data-filter="تجاري">تجاري</button>
+    </div>
+
+    <div class="project-grid" id="projectGrid"></div>
+  </div>
+</section>
+
+<section class="band" id="why">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <span class="section-num">٠٢ — الفرق</span>
+        <h2>ليه تختار خط</h2>
+      </div>
+      <p>مش بس بنبيع وحدات، بنبني علاقة طويلة تتأسس على وضوح والتزام.</p>
+    </div>
+    <div class="why-grid">
+      <div class="why-card">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="10" width="18" height="10" rx="1"/><path d="M7 10V6a5 5 0 0110 0v4"/></svg>
+        <h3>جودة تنفيذ موثقة</h3>
+        <p>كل مرحلة بناء بتتراجع بإشراف هندسي وتقارير دورية متاحة للعميل.</p>
+      </div>
+      <div class="why-card">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+        <h3>التزام بمواعيد التسليم</h3>
+        <p>جدول زمني معلن لكل مشروع، وتحديثات مباشرة عن نسبة الإنجاز.</p>
+      </div>
+      <div class="why-card">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 12h18M3 12l4-4M3 12l4 4"/></svg>
+        <h3>تسهيلات سداد مرنة</h3>
+        <p>خطط تقسيط تناسب كل ميزانية، من الحجز لحد استلام المفتاح.</p>
+      </div>
+      <div class="why-card">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M20 6L9 17l-5-5"/></svg>
+        <h3>خدمة ما بعد البيع</h3>
+        <p>فريق صيانة وتشطيبات متابع معاك حتى بعد الاستلام.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="process">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <span class="section-num">٠٣ — الرحلة</span>
+        <h2>خطوات الشراء</h2>
+      </div>
+      <p>من أول معاينة لحد استلام المفتاح، أربع خطوات واضحة من غير تعقيد.</p>
+    </div>
+    <div class="process-row">
+      <div class="process-step">
+        <span class="idx">01</span>
+        <h3>اختيار الوحدة</h3>
+        <p>تصفح المشاريع المتاحة واختار الموقع والمساحة المناسبة ليك.</p>
+      </div>
+      <div class="process-step">
+        <span class="idx">02</span>
+        <h3>معاينة ميدانية</h3>
+        <p>زيارة الموقع مع مستشار العقارات ومراجعة كل التفاصيل الفنية.</p>
+      </div>
+      <div class="process-step">
+        <span class="idx">03</span>
+        <h3>توقيع العقد</h3>
+        <p>خطة سداد واضحة وعقد موثق يحفظ حقك بالكامل.</p>
+      </div>
+      <div class="process-step">
+        <span class="idx">04</span>
+        <h3>استلام الوحدة</h3>
+        <p>معاينة نهائية واستلام المفتاح في الموعد المحدد بالعقد.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="contact">
+  <div class="wrap contact-grid">
+    <div class="contact-info">
+      <span class="section-num">٠٤ — تواصل</span>
+      <h2>محتاج تستشير حد؟</h2>
+      <p>سيب بياناتك وفريق المبيعات هيتواصل معاك خلال يوم عمل واحد لتحديد ميعاد معاينة.</p>
+
+      <div class="info-line">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.13.96.36 1.9.68 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.91.32 1.85.55 2.81.68A2 2 0 0122 16.92z"/></svg>
+        <div><div class="t">اتصل بينا</div><div class="v" style="direction:ltr; text-align:right;">01000 000 000</div></div>
+      </div>
+      <div class="info-line">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 4h16v16H4z"/><path d="M22 6l-10 7L2 6"/></svg>
+        <div><div class="t">راسلنا</div><div class="v">info@khat-realestate.com</div></div>
+      </div>
+      <div class="info-line">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        <div><div class="t">العنوان</div><div class="v">القاهرة الجديدة، التجمع الخامس</div></div>
+      </div>
+    </div>
+
+    <form class="form-card" id="contactForm">
+      <div class="field">
+        <label for="cName">الاسم بالكامل</label>
+        <input type="text" id="cName" placeholder="اكتب اسمك" required>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="cPhone">رقم الهاتف</label>
+          <input type="text" id="cPhone" placeholder="01xxxxxxxxx" style="direction:ltr; text-align:right;" required>
+        </div>
+        <div class="field">
+          <label for="cProject">المشروع المهتم بيه</label>
+          <select id="cProject">
+            <option>مرسى الشاطئ</option>
+            <option>تلال الواحة</option>
+            <option>أبراج النيل</option>
+            <option>فيلات الروضة</option>
+            <option>مركز خط التجاري</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="cMsg">رسالتك</label>
+        <textarea id="cMsg" placeholder="أي تفاصيل حابب تضيفها"></textarea>
+      </div>
+      <button type="submit" class="btn btn-brass" style="width:100%; justify-content:center;">إرسال الطلب</button>
+      <div class="form-note">هيتم التواصل معاك خلال يوم عمل واحد من فريق المبيعات.</div>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-top">
+      <div class="foot-brand">
+        <div class="logo">
+          <div class="logo-mark">خ</div>
+          <div class="logo-text">خط<small>للتطوير العقاري</small></div>
+        </div>
+        <p>شركة تطوير عقاري بتشتغل بمعايير هندسية واضحة، من التصميم لتسليم المفتاح، في أرقى مواقع القاهرة الكبرى.</p>
+      </div>
+      <div class="foot-col">
+        <h4>الشركة</h4>
+        <ul>
+          <li><a href="#home">الرئيسية</a></li>
+          <li><a href="#why">لماذا نحن</a></li>
+          <li><a href="#process">خطوات الشراء</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h4>المشاريع</h4>
+        <ul>
+          <li><a href="#projects">شقق سكنية</a></li>
+          <li><a href="#projects">فيلات</a></li>
+          <li><a href="#projects">وحدات تجارية</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h4>تواصل</h4>
+        <ul>
+          <li><a href="tel:+201000000000" style="direction:ltr; text-align:right; display:block;">01000 000 000</a></li>
+          <li><a href="mailto:info@khat-realestate.com">info@khat-realestate.com</a></li>
+          <li><a href="#contact">احجز معاينة</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <div class="credit">© <span id="year"></span> خط للتطوير العقاري. جميع الحقوق محفوظة — <b>Abderlhman Elkazafy</b></div>
+      <div class="dim-divider" style="max-width:180px;"><span class="tick"></span><span class="line"></span><span class="tag">نبني على خطوط واضحة</span></div>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast"><span class="dot"></span><span id="toastText"></span></div>
+
+<script>
+(function(){
+  const projects = [
+    { name:'مرسى الشاطئ', type:'شقق', typeLabel:'شقق سكنية', loc:'الساحل الشمالي', status:'available', beds:'2-3', area:'120-165', price:'3.2', icon:'apt' },
+    { name:'تلال الواحة', type:'فيلات', typeLabel:'فيلات', loc:'القاهرة الجديدة', status:'progress', beds:'4-5', area:'280-340', price:'8.5', icon:'villa' },
+    { name:'أبراج النيل', type:'شقق', typeLabel:'شقق سكنية', loc:'كورنيش المعادي', status:'available', beds:'1-3', area:'85-190', price:'2.4', icon:'apt' },
+    { name:'فيلات الروضة', type:'فيلات', typeLabel:'فيلات', loc:'الشيخ زايد', status:'progress', beds:'4', area:'300', price:'9.8', icon:'villa' },
+    { name:'مركز خط التجاري', type:'تجاري', typeLabel:'وحدات تجارية', loc:'التجمع الخامس', status:'available', beds:'—', area:'40-220', price:'1.6', icon:'comm' },
+    { name:'واحة الزيتون', type:'شقق', typeLabel:'شقق سكنية', loc:'مدينة نصر', status:'available', beds:'2-3', area:'110-150', price:'2.9', icon:'apt' },
+  ];
+
+  const icons = {
+    apt: `<svg viewBox="0 0 100 100" fill="none" stroke="#6FB8D9" stroke-width="1.4"><rect x="20" y="20" width="60" height="65" /><line x1="20" y1="35" x2="80" y2="35"/><line x1="20" y1="50" x2="80" y2="50"/><line x1="20" y1="65" x2="80" y2="65"/><line x1="40" y1="20" x2="40" y2="85"/><line x1="60" y1="20" x2="60" y2="85"/></svg>`,
+    villa: `<svg viewBox="0 0 100 100" fill="none" stroke="#6FB8D9" stroke-width="1.4"><polygon points="20,45 50,20 80,45" stroke="#C08B4A"/><rect x="26" y="45" width="48" height="38"/><rect x="42" y="62" width="14" height="21"/><line x1="30" y1="52" x2="40" y2="52"/><line x1="60" y1="52" x2="70" y2="52"/></svg>`,
+    comm: `<svg viewBox="0 0 100 100" fill="none" stroke="#6FB8D9" stroke-width="1.4"><rect x="15" y="30" width="30" height="55"/><rect x="52" y="15" width="33" height="70"/><line x1="20" y1="40" x2="40" y2="40"/><line x1="20" y1="52" x2="40" y2="52"/><line x1="20" y1="64" x2="40" y2="64"/><line x1="58" y1="26" x2="78" y2="26"/><line x1="58" y1="40" x2="78" y2="40"/><line x1="58" y1="54" x2="78" y2="54"/><line x1="58" y1="68" x2="78" y2="68"/></svg>`
+  };
+
+  const grid = document.getElementById('projectGrid');
+
+  function render(filter){
+    const list = filter === 'all' ? projects : projects.filter(p => p.type === filter);
+    grid.innerHTML = list.map(p => `
+      <div class="project-card">
+        <div class="project-media">
+          <span class="status-tag ${p.status === 'available' ? 'available' : 'progress'}">${p.status === 'available' ? 'متاح للحجز' : 'قيد الإنشاء'}</span>
+          ${icons[p.icon]}
+        </div>
+        <div class="project-body">
+          <div class="type">${p.typeLabel}</div>
+          <h3>${p.name}</h3>
+          <div class="loc">📍 ${p.loc}</div>
+          <div class="project-specs">
+            <div class="sp">غرف<b>${p.beds}</b></div>
+            <div class="sp">المساحة<b>${p.area} م²</b></div>
+          </div>
+          <div class="price-row">
+            <div class="price">${p.price} <small>مليون ج.م تبدأ من</small></div>
+            <a href="#contact" class="link-arrow">تفاصيل ←</a>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  document.getElementById('filterTabs').addEventListener('click', (e) => {
+    const btn = e.target.closest('.filter-tab');
+    if (!btn) return;
+    document.querySelectorAll('.filter-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    render(btn.dataset.filter);
+  });
+
+  render('all');
+
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  let toastTimer = null;
+  function showToast(msg){
+    const t = document.getElementById('toast');
+    document.getElementById('toastText').textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  document.getElementById('contactForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    showToast('تم إرسال طلبك، هنتواصل معاك قريب');
+    e.target.reset();
+  });
+
+  document.getElementById('menuToggle').addEventListener('click', () => {
+    const nav = document.querySelector('nav.mainnav');
+    nav.style.display = nav.style.display === 'flex' ? 'none' : 'flex';
+    nav.style.position = 'absolute';
+    nav.style.top = '64px';
+    nav.style.right = '0';
+    nav.style.left = '0';
+    nav.style.background = '#101B26';
+    nav.style.flexDirection = 'column';
+    nav.style.padding = '20px 28px';
+    nav.style.borderBottom = '1px solid rgba(159,196,224,0.14)';
+  });
+})();
+</script>
+
+</body>
+</html>
